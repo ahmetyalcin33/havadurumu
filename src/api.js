@@ -18,7 +18,18 @@ async function get(path) {
 }
 
 export const iller = () => get('/merkezler/iller')
-export const ilceler = il => get('/merkezler?il=' + encodeURIComponent(il))
+export async function ilceler(il) {
+  const q = encodeURIComponent(il)
+  const yollar = ['/merkezler?il=' + q, '/merkezler/ilceler?il=' + q]
+  let sonHata = ''
+  for (const y of yollar) {
+    try {
+      const r = await get(y)
+      if (Array.isArray(r) && r.length) return r
+    } catch (e) { sonHata = e.message }
+  }
+  throw new Error(sonHata || 'İlçe listesi boş döndü')
+}
 export const sonDurum = id => get('/sondurumlar?merkezid=' + id)
 export const gunluk = ist => get('/tahminler/gunluk?istno=' + ist)
 export const saatlik = ist => get('/tahminler/saatlik?istno=' + ist)

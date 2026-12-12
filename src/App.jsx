@@ -8,6 +8,7 @@ const gun = t => new Date(t).toLocaleDateString('tr-TR', { weekday: 'long', day:
 
 export default function App() {
   const [iller, setIller] = useState([])
+  const [illerTam, setIllerTam] = useState([])
   const [il, setIl] = useState(localStorage.getItem('il') || 'Ankara')
   const [ilceler, setIlceler] = useState([])
   const [merkez, setMerkez] = useState(null)
@@ -16,19 +17,22 @@ export default function App() {
   const [yuk, setYuk] = useState(false)
 
   useEffect(() => {
-    api.iller().then(l => setIller(l.map(x => x.il).sort((a, b) => a.localeCompare(b, 'tr'))))
+    api.iller().then(l => { setIllerTam(l); return l }).then(l => setIller(l.map(x => x.il).sort((a, b) => a.localeCompare(b, 'tr'))))
       .catch(e => setHata(e.message))
   }, [])
 
   useEffect(() => {
     localStorage.setItem('il', il)
     setHata('')
+    const ilKaydi = illerTam.find(x => x.il === il)
+    if (ilKaydi) { setIlceler([ilKaydi]); setMerkez(ilKaydi) }
     api.ilceler(il).then(l => {
-      setIlceler(l)
-      const ilkMerkez = l.find(x => !x.ilce || x.ilce.toLowerCase() === il.toLowerCase()) || l[0]
-      setMerkez(ilkMerkez)
-    }).catch(e => setHata(e.message))
-  }, [il])
+      const norm = l.map(x => ({ ...x, ilce: x.ilce || x.il }))
+      norm.sort((a, b) => (a.ilce === il ? -1 : b.ilce === il ? 1 : a.ilce.localeCompare(b.ilce, 'tr')))
+      setIlceler(norm)
+      setMerkez(norm.find(x => x.ilce.toLowerCase() === il.toLowerCase()) || norm[0])
+    }).catch(e => setHata('İlçeler alınamadı: ' + e.message))
+  }, [il, illerTam])
 
   const yukle = async () => {
     if (!merkez) return
