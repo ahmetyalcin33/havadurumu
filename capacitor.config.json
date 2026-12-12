@@ -1,0 +1,6 @@
+{
+  "appId": "com.benim.hava",
+  "appName": "Hava",
+  "webDir": "dist",
+  "plugins": { "CapacitorHttp": { "enabled": true } }
+}
